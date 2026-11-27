@@ -34,4 +34,4 @@ jobs:
         run: python health_check.py
 
       - name: Run Automation Test
-        run: pytest --headless
+        run: pytest -v
