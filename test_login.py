@@ -11,16 +11,17 @@ from webdriver_manager.chrome import ChromeDriverManager
 
 load_dotenv()
 
-BASE_URL = os.getenv("BASE_URL", "https://www.saucedemo.com")
-TEST_USER = os.getenv("TEST_USER", "standard_user")
-TEST_PASS = os.getenv("TEST_PASS", "secret_sauce")
+# Menggunakan `or` agar jika secret di CI bernilai kosong (""), fallback default terpakai
+BASE_URL = os.getenv("BASE_URL") or "https://www.saucedemo.com"
+TEST_USER = os.getenv("TEST_USER") or "standard_user"
+TEST_PASS = os.getenv("TEST_PASS") or "secret_sauce"
 HEADLESS = os.getenv("HEADLESS", "true").lower() == "true"
 
 @pytest.fixture
 def driver():
     chrome_options = Options()
 
-    # Deteksi otomatis executable Brave atau Chrome
+    # Deteksi lokal Windows (Brave / Chrome)
     brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
     chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
@@ -29,8 +30,8 @@ def driver():
     elif os.path.exists(chrome_path):
         chrome_options.binary_location = chrome_path
 
-    if HEADLESS:
-        chrome_options.add_argument("--headless=new")
+    # Parameter Headless wajib untuk CI (Ubuntu Linux)
+    chrome_options.add_argument("--headless=new")
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
     chrome_options.add_argument("--window-size=1920,1080")
@@ -49,7 +50,6 @@ def test_login_success(driver):
     driver.find_element(By.ID, "password").send_keys(TEST_PASS)
     driver.find_element(By.ID, "login-button").click()
 
-    # PERBAIKAN: Gunakan presence_of_element_located
     title_element = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.CLASS_NAME, "title"))
     )
